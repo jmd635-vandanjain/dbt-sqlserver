@@ -1,0 +1,1 @@
+{"_invocation_id": "f4e2dc74-26e8-4b77-9239-4a0164ba0252", "linked": {"0": {"name": "model.sqlserver_test.stg_customers", "type": "model"}, "1": {"name": "seed.sqlserver_test.customers", "type": "seed", "succ": [0]}}}

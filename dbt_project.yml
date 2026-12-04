@@ -1,0 +1,12 @@
+name: sqlserver_test
+version: '1.0.0'
+profile: sqlserver_test
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  sqlserver_test:
+    staging:
+      +materialized: table
+      +as_columnstore: false
