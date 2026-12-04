@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: smoke_ok
+    config:
+      tags: ['smoke_ok']
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: smoke_fail
+    config:
+      tags: ['smoke_fail']
+    columns:
+      - name: id
+        data_tests:
+          - not_null

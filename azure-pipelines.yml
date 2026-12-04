@@ -1,0 +1,48 @@
+trigger: none
+pr: none
+
+parameters:
+  - name: dbtSelect
+    displayName: dbt selector
+    type: string
+    default: 'tag:smoke_ok'
+  - name: runId
+    displayName: Run identifier passed to dbt
+    type: string
+    default: 'manual'
+
+pool:
+  name: Default
+
+steps:
+  - checkout: self
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      python -m venv .venv
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      .\.venv\Scripts\python -m pip install --upgrade pip
+      .\.venv\Scripts\pip install -r requirements.txt
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      .\.venv\Scripts\dbt --version
+    displayName: Install dbt
+
+  - powershell: |
+      $ErrorActionPreference = 'Stop'
+      .\.venv\Scripts\dbt debug --profiles-dir ci
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      .\.venv\Scripts\dbt build --profiles-dir ci --select $env:DBT_SELECT --vars "{run_id: $env:DBT_RUN_ID}"
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    displayName: Run dbt
+    env:
+      DBT_SQL_SERVER: $(DBT_SQL_SERVER)
+      DBT_SQL_DATABASE: $(DBT_SQL_DATABASE)
+      DBT_SQL_USER: $(DBT_SQL_USER)
+      DBT_ENV_SECRET_SQL_PASSWORD: $(DBT_SQL_PASSWORD)
+      DBT_SELECT: ${{ parameters.dbtSelect }}
+      DBT_RUN_ID: ${{ parameters.runId }}
+
+  - publish: $(System.DefaultWorkingDirectory)/target/run_results.json
+    artifact: dbt-run-results
+    condition: succeededOrFailed()
+    displayName: Save dbt results (optional)

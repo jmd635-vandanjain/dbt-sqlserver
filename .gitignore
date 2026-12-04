@@ -1,3 +1,6 @@
 .venv/
 logs/
 profiles.yml
+.vscode
+.user.yml
+target/
